@@ -38,120 +38,122 @@ $('#bayesTable').html(rows.map(row => `
 }
 
 function renderTree(data) {
-const branches = [
-    ['سرور سالم · بدون هشدار', data.healthyNoAlert],
-    ['سرور سالم · هشدار اشتباه', data.healthyAlert],
-    ['سرور معیوب · بدون هشدار', data.faultNoAlert],
-    ['سرور معیوب · همراه هشدار', data.faultAlert]
-];
+    const branches = [
+        ['سرور سالم · بدون هشدار', data.healthyNoAlert],
+        ['سرور سالم · هشدار اشتباه', data.healthyAlert],
+        ['سرور معیوب · بدون هشدار', data.faultNoAlert],
+        ['سرور معیوب · همراه هشدار', data.faultAlert]
+    ];
 
-$('#probTree').html(branches.map(branch => `
-    <div class="tree-item"><b>${branch[0]}</b><span>احتمال مشترک: ${percent(branch[1])}</span></div>
-`).join(''));
+    $('#probTree').html(branches.map(branch => `
+        <div class="tree-item"><b>${branch[0]}</b><span>احتمال مشترک: ${percent(branch[1])}</span></div>
+    `).join(''));
 }
 
 function renderChart(data) {
-if (chartInstances.states) chartInstances.states.destroy();
+    if (chartInstances.states) chartInstances.states.destroy();
 
-chartInstances.states = new Chart($('#bayesPie')[0], {
-    type: 'doughnut',
-    data: {
-    labels: ['سالم و بدون هشدار', 'سالم و هشدار اشتباه', 'خراب و بدون هشدار', 'خراب و هشدار'],
-    datasets: [{
-        data: [data.healthyNoAlert, data.healthyAlert, data.faultNoAlert, data.faultAlert],
-        backgroundColor: ['#55d6a1', '#ffb86b', '#7799ff', '#58d5e7'],
-        borderColor: '#151f30',
-        borderWidth: 3,
-        hoverOffset: 4
-    }]
-    },
-    options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    animation: false,
-    cutout: '58%',
-    plugins: {
-        legend: {
-        position: 'bottom',
-        rtl: true,
-        labels: { color: '#c5d2e5', font: { family: 'Vazirmatn', size: 10 }, boxWidth: 10, padding: 10 }
+    chartInstances.states = new Chart($('#bayesPie')[0], {
+        type: 'doughnut',
+        data: {
+        labels: ['سالم و بدون هشدار', 'سالم و هشدار اشتباه', 'خراب و بدون هشدار', 'خراب و هشدار'],
+        datasets: [{
+            data: [data.healthyNoAlert, data.healthyAlert, data.faultNoAlert, data.faultAlert],
+            backgroundColor: ['#55d6a1', '#ffb86b', '#7799ff', '#58d5e7'],
+            borderColor: '#151f30',
+            borderWidth: 3,
+            hoverOffset: 4
+        }]
         },
-        tooltip: {
-        rtl: true,
-        titleFont: { family: 'Vazirmatn' },
-        bodyFont: { family: 'Vazirmatn' },
-        callbacks: { label: context => `${context.label}: ${percent(context.raw)}` }
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        cutout: '58%',
+        plugins: {
+            legend: {
+            position: 'bottom',
+            rtl: true,
+            labels: { color: '#c5d2e5', font: { family: 'Vazirmatn', size: 10 }, boxWidth: 10, padding: 10 }
+            },
+            tooltip: {
+            rtl: true,
+            titleFont: { family: 'Vazirmatn' },
+            bodyFont: { family: 'Vazirmatn' },
+            callbacks: { label: context => `${context.label}: ${percent(context.raw)}` }
+            }
         }
-    }
-    }
-});
+        }
+    });
 }
 
 function calculate() {
-const fault = Number($('#priorRange').val()) / 100;
-const sensitivity = Number($('#sensitivityRange').val()) / 100;
-const falseAlarm = Number($('#falseAlarmRange').val()) / 100;
-const healthy = 1 - fault;
-const faultAlert = fault * sensitivity;
-const faultNoAlert = fault * (1 - sensitivity);
-const healthyAlert = healthy * falseAlarm;
-const healthyNoAlert = healthy * (1 - falseAlarm);
-const alert = faultAlert + healthyAlert;
-const noAlert = faultNoAlert + healthyNoAlert;
+    const fault = Number($('#priorRange').val()) / 100;
+    const sensitivity = Number($('#sensitivityRange').val()) / 100;
+    const falseAlarm = Number($('#falseAlarmRange').val()) / 100;
+    const healthy = 1 - fault;
+    const faultAlert = fault * sensitivity;
+    const faultNoAlert = fault * (1 - sensitivity);
+    const healthyAlert = healthy * falseAlarm;
+    const healthyNoAlert = healthy * (1 - falseAlarm);
+    const alert = faultAlert + healthyAlert;
+    const noAlert = faultNoAlert + healthyNoAlert;
 
-const data = {
-    fault,
-    healthy,
-    alert,
-    noAlert,
-    faultAlert,
-    faultNoAlert,
-    healthyAlert,
-    healthyNoAlert,
-    faultGivenAlert: alert ? faultAlert / alert : NaN,
-    healthyGivenAlert: alert ? healthyAlert / alert : NaN,
-    faultGivenNoAlert: noAlert ? faultNoAlert / noAlert : NaN
-};
+    const data = {
+        fault,
+        healthy,
+        alert,
+        noAlert,
+        faultAlert,
+        faultNoAlert,
+        healthyAlert,
+        healthyNoAlert,
+        faultGivenAlert: alert ? faultAlert / alert : NaN,
+        healthyGivenAlert: alert ? healthyAlert / alert : NaN,
+        faultGivenNoAlert: noAlert ? faultNoAlert / noAlert : NaN
+    };
 
-renderMetrics(data);
-renderTable(data);
-renderTree(data);
-renderChart(data);
+    renderMetrics(data);
+    renderTable(data);
+    renderTree(data);
+    renderChart(data);
 }
 
 function syncInputs(source, target) {
-const value = Number($(source).val());
-$(target).val(value);
-calculate();
+    const value = Number($(source).val());
+    $(target).val(value);
+    calculate();
 }
 
 values.forEach(name => {
-const range = `#${name}Range`;
-const manual = `#${name}Manual`;
-const output = `#${name}Value`;
+    const range = `#${name}Range`;
+    const manual = `#${name}Manual`;
+    const output = `#${name}Value`;
 
-$(range).on('input', function () {
-    $(manual).val(this.value);
-    $(output).text(`${Number(this.value).toLocaleString('fa-IR')}٪`);
-    calculate();
-});
+    $(range).on('input', function () {
+        $(manual).val(this.value);
+        $(output).text(`${Number(this.value).toLocaleString('fa-IR')}٪`);
+        calculate();
+    });
 
-$(manual).on('input change', function () {
-    const value = Number(this.value);
-    if (this.value === '' || !Number.isFinite(value) || value < 0 || value > 100) return;
-    $(range).val(value);
-    $(output).text(`${value.toLocaleString('fa-IR')}٪`);
-    calculate();
-});
+    $(manual).on('input change', function () {
+        const value = Number(this.value);
+        if (this.value === '' || !Number.isFinite(value) || value < 0 || value > 100) return;
+        $(range).val(value);
+        $(output).text(`${value.toLocaleString('fa-IR')}٪`);
+        calculate();
+    });
 });
 
 $('#bayesReset').on('click', function () {
-const defaults = { prior: 5, sensitivity: 90, falseAlarm: 10 };
-Object.entries(defaults).forEach(([name, value]) => {
-    $(`#${name}Range, #${name}Manual`).val(value);
-    $(`#${name}Value`).text(`${value.toLocaleString('fa-IR')}٪`);
-});
-calculate();
+    const defaults = { prior: 5, sensitivity: 90, falseAlarm: 10 };
+
+    Object.entries(defaults).forEach(([name, value]) => {
+        $(`#${name}Range, #${name}Manual`).val(value);
+        $(`#${name}Value`).text(`${value.toLocaleString('fa-IR')}٪`);
+    });
+    
+    calculate();
 });
 
 calculate();
