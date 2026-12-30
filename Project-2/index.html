@@ -1,400 +1,125 @@
-<!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پروژه دوم | تحلیل زمان پاسخ‌گویی و خرابی</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #0d1422;
-  --panel: #151f30;
-  --panel-soft: #101a2a;
-  --line: #2a3850;
-  --text: #edf3ff;
-  --muted: #91a1ba;
-  --cyan: #58d5e7;
-  --blue: #7799ff;
-  --green: #55d6a1;
-  --orange: #ffb86b;
-  --red: #ff7888;
-}
-* { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-body { background: var(--bg); color: var(--text); font-family: Vazirmatn, sans-serif; line-height: 1.45; }
-button, input { font: inherit; }
-.app { width: 100%; height: 100dvh; padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
-.header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.header h1 { margin: 0; font-size: 21px; font-weight: 800; }
-.header p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
-.header-mark { display: none; }
-.panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 12px 15px; }
-.parameters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: center; }
-.parameters.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.parameter { min-width: 0; }
-.parameter label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: #d8e2f2; }
-.parameter output { color: var(--cyan); direction: ltr; font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; height: 5px; margin: 10px 0 3px; accent-color: var(--cyan); cursor: pointer; }
-details.advanced { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 7px; font-size: 11px; color: var(--cyan); }
-details.advanced summary { cursor: pointer; width: fit-content; }
-.manual-fields { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 10px; }
-.manual-fields label { display: flex; align-items: center; gap: 7px; color: var(--muted); }
-.manual-fields input { width: 90px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--panel-soft); direction: ltr; }
-.btn { border: 1px solid var(--line); background: #202d42; color: var(--text); border-radius: 8px; padding: 6px 11px; font-size: 11px; cursor: pointer; }
-.content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.metric { min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-soft); }
-.metric-label { color: var(--muted); font-size: 10px; }
-.metric-value { color: var(--cyan); font-size: 18px; font-weight: 800; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
-.metric-note { color: #71839f; font-size: 9px; direction: ltr; text-align: right; }
-.lower { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr); gap: 10px; }
-.card { min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-.card h2 { margin: 0 0 7px; font-size: 12px; font-weight: 700; }
-.chart-wrap { height: calc(100% - 22px); min-height: 0; position: relative; }
-.tree { height: calc(100% - 22px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: center; }
-.tree-item { border: 1px solid var(--line); background: var(--panel-soft); border-radius: 9px; padding: 9px; }
-.tree-item b { display: block; font-size: 11px; color: var(--cyan); margin-bottom: 5px; }
-.tree-item span { display: block; font-size: 10px; color: var(--muted); }
-.table-card { display: flex; flex-direction: column; }
-.table-wrap { flex: 1; min-height: 0; }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; direction: rtl; font-size: 10px; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; }
-th { color: var(--muted); background: var(--panel-soft); font-weight: 600; }
-td.formula, th.formula { direction: ltr; text-align: center; font-variant-numeric: tabular-nums; }
-.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
-.tab { padding: 7px 16px; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; cursor: pointer; font-size: 12px; }
-.tab.active { color: var(--cyan); border-color: var(--cyan); font-weight: 700; }
-.tab-page { display: none; flex: 1; min-height: 0; }
-.tab-page.active { display: flex; flex-direction: column; gap: 10px; }
-.chart-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.chart-grid .card { display: flex; flex-direction: column; }
-.chart-grid .chart-wrap { flex: 1; height: auto; }
-.note { color: var(--muted); font-size: 10px; }
-.error { color: var(--red); font-size: 10px; }
-@media (max-width: 900px) {
-  .app { padding: 8px; gap: 7px; }
-  .header h1 { font-size: 16px; }
-  .parameters, .parameters.five { gap: 8px; }
-  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .metric-value { font-size: 15px; }
-  .lower { grid-template-columns: minmax(210px, .8fr) minmax(0, 1.2fr); }
-  .card { padding: 7px; }
-  th, td { padding: 4px; }
-}
-</style>
-</head>
-<body>
-<main class="app">
-  <header class="header">
-    <div>
-      <h1>پروژه دوم | زمان پاسخ‌گویی و زمان تا خرابی</h1>
-      <p>توزیع نرمال و نمایی</p>
-    </div>
-    <button class="btn" id="distReset">بازنشانی پارامترها</button>
-  </header>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>پروژه دوم | تحلیل زمان پاسخ‌گویی و خرابی</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="style.css"/>
+    </head>
+    <body>
+        <main class="app">
+            <header class="header">
+                <div>
+                <h1>پروژه دوم | زمان پاسخ‌گویی و زمان تا خرابی</h1>
+                </div>
+                <button class="btn" id="distReset">بازنشانی پارامترها</button>
+            </header>
 
-  <section class="panel parameters five">
-    <div class="parameter">
-      <label for="muRange">میانگین پاسخ‌گویی μ <output id="muValue">۱۰۰ ms</output></label>
-      <input id="muRange" type="range" min="50" max="150" step="1" value="100">
-    </div>
-    <div class="parameter">
-      <label for="sigmaRange">انحراف معیار σ <output id="sigmaValue">۱۵ ms</output></label>
-      <input id="sigmaRange" type="range" min="1" max="40" step="1" value="15">
-    </div>
-    <div class="parameter">
-      <label for="normalConditionRange">شرط نرمال c <output id="normalConditionValue">۱۲۰ ms</output></label>
-      <input id="normalConditionRange" type="range" min="70" max="180" step="1" value="120">
-    </div>
-    <div class="parameter">
-      <label for="lambdaRange">نرخ خرابی λ <output id="lambdaValue">۰٫۲۰</output></label>
-      <input id="lambdaRange" type="range" min="0.05" max="0.8" step="0.01" value="0.2">
-    </div>
-    <div class="parameter">
-      <label for="expConditionRange">شرط نمایی t <output id="expConditionValue">۵ واحد</output></label>
-      <input id="expConditionRange" type="range" min="0" max="10" step="0.5" value="5">
-    </div>
-    <details class="advanced">
-      <summary>پیشرفته</summary>
-      <div class="manual-fields">
-        <label>میانگین μ <input id="muManual" type="number" min="50" max="150" step="1" value="100"></label>
-        <label>انحراف معیار σ <input id="sigmaManual" type="number" min="1" max="40" step="1" value="15"></label>
-        <label>شرط نرمال c <input id="normalConditionManual" type="number" min="70" max="180" step="1" value="120"></label>
-        <label>نرخ خرابی λ <input id="lambdaManual" type="number" min="0.05" max="0.8" step="0.01" value="0.2"></label>
-        <label>شرط نمایی t <input id="expConditionManual" type="number" min="0" max="10" step="0.5" value="5"></label>
-      </div>
-    </details>
-    <div class="error" id="distError"></div>
-  </section>
+            <section class="panel parameters five">
+                <div class="parameter">
+                    <label for="muRange">میانگین پاسخ‌گویی μ <output id="muValue">۱۰۰ ms</output></label>
+                    <input id="muRange" type="range" min="50" max="150" step="1" value="100">
+                </div>
+                    <div class="parameter">
+                        <label for="sigmaRange">انحراف معیار σ <output id="sigmaValue">۱۵ ms</output></label>
+                        <input id="sigmaRange" type="range" min="1" max="40" step="1" value="15">
+                    </div>
+                <div class="parameter">
+                    <label for="normalConditionRange">شرط نرمال c <output id="normalConditionValue">۱۲۰ ms</output></label>
+                    <input id="normalConditionRange" type="range" min="70" max="180" step="1" value="120">
+                </div>
+                <div class="parameter">
+                    <label for="lambdaRange">نرخ خرابی λ <output id="lambdaValue">۰٫۲۰</output></label>
+                    <input id="lambdaRange" type="range" min="0.05" max="0.8" step="0.01" value="0.2">
+                </div>
+                <div class="parameter">
+                    <label for="expConditionRange">شرط نمایی t <output id="expConditionValue">۵ واحد</output></label>
+                    <input id="expConditionRange" type="range" min="0" max="10" step="0.5" value="5">
+                </div>
+                    <div class="parameter">
+                    <label for="pointCountRange">تعداد نقاط نمودار <output id="pointCountValue">۴۰۰</output></label>
+                    <input id="pointCountRange" type="range" min="100" max="1000" step="50" value="400">
+                </div>
+                <details class="advanced">
+                    <summary>پیشرفته</summary>
+                    <div class="manual-fields">
+                        <label>میانگین μ <input id="muManual" type="number" min="50" max="150" step="1" value="100"></label>
+                        <label>انحراف معیار σ <input id="sigmaManual" type="number" min="1" max="40" step="1" value="15"></label>
+                        <label>شرط نرمال c <input id="normalConditionManual" type="number" min="70" max="180" step="1" value="120"></label>
+                        <label>نرخ خرابی λ <input id="lambdaManual" type="number" min="0.05" max="0.8" step="0.01" value="0.2"></label>
+                        <label>شرط نمایی t <input id="expConditionManual" type="number" min="0" max="10" step="0.5" value="5"></label>
+                        <label>تعداد نقاط <input id="pointCountManual" type="number" min="100" max="1000" step="50" value="400"></label>
+                    </div>
+                </details>
+                <div class="error" id="distError"></div>
+            </section>
 
-  <nav class="tabs">
-    <button class="tab active" data-page="numbers">نتایج عددی</button>
-    <button class="tab" data-page="graphs">نمودارها</button>
-  </nav>
+            <nav class="tabs">
+                <button class="tab" data-page="numbers">نتایج عددی</button>
+                <button class="tab active" data-page="graphs">نمودارها</button>
+            </nav>
 
-  <section class="content">
-    <div class="tab-page active" id="numbers">
-      <div class="metrics" id="distMetrics"></div>
-      <section class="card table-card">
-        <h2>جدول مقایسه احتمال‌های معمولی و شرطی</h2>
-        <div class="table-wrap">
-          <table>
-            <colgroup><col style="width:15%"><col style="width:42%"><col style="width:23%"><col style="width:20%"></colgroup>
-            <thead><tr><th>توزیع</th><th>رویداد</th><th class="formula">احتمال</th><th>نوع</th></tr></thead>
-            <tbody id="distTable"></tbody>
-          </table>
-        </div>
-      </section>
-      <div class="note" id="memorylessNote"></div>
-    </div>
+            <section class="content">
+                <div class="tab-page" id="numbers">
+                <div class="metrics" id="distMetrics"></div>
+                <section class="card table-card">
+                    <h2>جدول مقایسه احتمال‌های معمولی و شرطی</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <colgroup>
+                                <col style="width:15%">
+                                <col style="width:42%">
+                                <col style="width:23%">
+                                <col style="width:20%">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>توزیع</th>
+                                    <th>رویداد</th>
+                                    <th class="formula">احتمال</th>
+                                    <th>نوع</th>
+                                </tr>
+                            </thead>
+                            <tbody id="distTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <div class="note" id="memorylessNote"></div>
+                </div>
 
-    <div class="tab-page" id="graphs">
-      <div class="chart-grid">
-        <section class="card"><h2>نرمال | چگالی اصلی و ناحیه X بیشتر از c</h2><div class="chart-wrap"><canvas id="normalOriginal"></canvas></div></section>
-        <section class="card"><h2>نرمال | چگالی شرطی X به شرط X بیشتر از c</h2><div class="chart-wrap"><canvas id="normalConditional"></canvas></div></section>
-        <section class="card"><h2>نمایی | چگالی اصلی و ناحیه T بیشتر از t</h2><div class="chart-wrap"><canvas id="expOriginal"></canvas></div></section>
-        <section class="card"><h2>نمایی | چگالی شرطی T به شرط T بیشتر از t</h2><div class="chart-wrap"><canvas id="expConditional"></canvas></div></section>
-      </div>
-    </div>
-  </section>
-</main>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script>
-$(function () {
-  'use strict';
-
-  const charts = {};
-  const percent = value => Number.isFinite(value) ? (value * 100).toFixed(2) + '٪' : 'تعریف‌نشده';
-  const faNumber = value => Number(value).toLocaleString('fa-IR', { maximumFractionDigits: 2 });
-
-  function erf(value) {
-    const sign = value < 0 ? -1 : 1;
-    const x = Math.abs(value);
-    const t = 1 / (1 + 0.3275911 * x);
-    const result = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-    return sign * result;
-  }
-
-  function normalCDF(x, mean, deviation) {
-    return 0.5 * (1 + erf((x - mean) / (deviation * Math.SQRT2)));
-  }
-
-  function normalPDF(x, mean, deviation) {
-    const z = (x - mean) / deviation;
-    return Math.exp(-0.5 * z * z) / (deviation * Math.sqrt(2 * Math.PI));
-  }
-
-  function readParameters() {
-    return {
-      mean: Number($('#muRange').val()),
-      deviation: Number($('#sigmaRange').val()),
-      normalCondition: Number($('#normalConditionRange').val()),
-      lambda: Number($('#lambdaRange').val()),
-      expCondition: Number($('#expConditionRange').val())
-    };
-  }
-
-  function renderMetrics(data) {
-    const metrics = [
-      ['P(X < 100)', percent(data.less100), 'کمتر از ۱۰۰ میلی‌ثانیه'],
-      ['P(X > c)', percent(data.normalTail), 'احتمال معمولی نرمال'],
-      ['P(X > c+10 | X > c)', percent(data.normalConditional), 'احتمال شرطی نرمال'],
-      ['P(T < 2)', percent(data.failFirstTwo), 'خرابی در دو واحد اول'],
-      ['P(T > t)', percent(data.expSurvival), 'احتمال بقای نمایی'],
-      ['P(T > t+3 | T > t)', percent(data.expConditional), 'خاصیت بی‌حافظگی']
-    ];
-
-    $('#distMetrics').html(metrics.map(item => `
-      <article class="metric">
-        <div class="metric-label">${item[0]}</div>
-        <div class="metric-value">${item[1]}</div>
-        <div class="metric-note">${item[2]}</div>
-      </article>
-    `).join(''));
-  }
-
-  function renderTable(data) {
-    const rows = [
-      ['نرمال', 'P(X < 100)', data.less100, 'معمولی'],
-      ['نرمال', 'P(X > c)', data.normalTail, 'معمولی'],
-      ['نرمال', 'P(X > c+10)', data.normalBeyond, 'معمولی'],
-      ['نرمال', 'P(X > c+10 | X > c)', data.normalConditional, 'شرطی'],
-      ['نرمال', 'P(85 < X < 115)', data.between, 'معمولی'],
-      ['نمایی', 'P(T < 2)', data.failFirstTwo, 'معمولی'],
-      ['نمایی', 'P(T > 5)', Math.exp(-5 * data.lambda), 'معمولی'],
-      ['نمایی', 'P(5 < T < 10)', Math.exp(-5 * data.lambda) - Math.exp(-10 * data.lambda), 'معمولی'],
-      ['نمایی', 'P(T > t+3 | T > t)', data.expConditional, 'شرطی']
-    ];
-
-    $('#distTable').html(rows.map(row => `
-      <tr><td>${row[0]}</td><td class="formula">${row[1]}</td><td class="formula">${percent(row[2])}</td><td>${row[3]}</td></tr>
-    `).join(''));
-  }
-
-  function makeChart(id, labels, datasets, yTitle = 'چگالی احتمال') {
-    if (charts[id]) charts[id].destroy();
-
-    charts[id] = new Chart($(`#${id}`)[0], {
-      type: 'line',
-      data: { labels, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        interaction: { mode: 'index', intersect: false },
-        elements: { point: { radius: 0 } },
-        plugins: {
-          legend: {
-            rtl: true,
-            labels: { color: '#c5d2e5', font: { family: 'Vazirmatn', size: 10 }, boxWidth: 10 }
-          },
-          tooltip: {
-            rtl: true,
-            titleFont: { family: 'Vazirmatn' },
-            bodyFont: { family: 'Vazirmatn' }
-          }
-        },
-        scales: {
-          x: { ticks: { color: '#91a1ba', maxTicksLimit: 8, font: { family: 'Vazirmatn', size: 9 } }, grid: { color: 'rgba(145,161,186,.08)' } },
-          y: { beginAtZero: true, title: { display: true, text: yTitle, color: '#91a1ba', font: { family: 'Vazirmatn', size: 9 } }, ticks: { color: '#91a1ba', font: { family: 'Vazirmatn', size: 9 } }, grid: { color: 'rgba(145,161,186,.08)' } }
-        }
-      }
-    });
-  }
-
-  function renderCharts(parameters, data) {
-    const { mean, deviation, normalCondition, lambda, expCondition } = parameters;
-    const normalX = [];
-    const normalY = [];
-    const normalConditionalY = [];
-    const normalArea = [];
-    const low = Math.min(mean - 4 * deviation, normalCondition - 2 * deviation);
-    const high = Math.max(mean + 4 * deviation, normalCondition + 4 * deviation);
-
-    for (let index = 0; index <= 140; index++) {
-      const x = low + (high - low) * index / 140;
-      normalX.push(x.toFixed(1));
-      normalY.push(normalPDF(x, mean, deviation));
-      normalArea.push(x > normalCondition ? normalPDF(x, mean, deviation) : null);
-      normalConditionalY.push(x > normalCondition && data.normalTail > 0 ? normalPDF(x, mean, deviation) / data.normalTail : null);
-    }
-
-    makeChart('normalOriginal', normalX, [
-      { label: 'چگالی اصلی', data: normalY, borderColor: '#7799ff', backgroundColor: 'rgba(119,153,255,.08)', fill: true, borderWidth: 2 },
-      { label: 'ناحیه X > c', data: normalArea, borderColor: '#58d5e7', backgroundColor: 'rgba(88,213,231,.35)', fill: true, borderWidth: 0 }
-    ]);
-
-    makeChart('normalConditional', normalX, [
-      { label: 'چگالی شرطی', data: normalConditionalY, borderColor: '#55d6a1', backgroundColor: 'rgba(85,214,161,.16)', fill: true, borderWidth: 2 }
-    ]);
-
-    const expX = [];
-    const expY = [];
-    const expArea = [];
-    const expConditionalY = [];
-    const maxTime = Math.max(15 / lambda, expCondition + 8 / lambda);
-    const survival = Math.exp(-lambda * expCondition);
-
-    for (let index = 0; index <= 140; index++) {
-      const time = maxTime * index / 140;
-      const density = lambda * Math.exp(-lambda * time);
-      expX.push(time.toFixed(1));
-      expY.push(density);
-      expArea.push(time > expCondition ? density : null);
-      expConditionalY.push(time > expCondition ? density / survival : null);
-    }
-
-    makeChart('expOriginal', expX, [
-      { label: 'چگالی اصلی', data: expY, borderColor: '#7799ff', backgroundColor: 'rgba(119,153,255,.08)', fill: true, borderWidth: 2 },
-      { label: 'ناحیه T > t', data: expArea, borderColor: '#ffb86b', backgroundColor: 'rgba(255,184,107,.35)', fill: true, borderWidth: 0 }
-    ]);
-
-    makeChart('expConditional', expX, [
-      { label: 'چگالی شرطی', data: expConditionalY, borderColor: '#55d6a1', backgroundColor: 'rgba(85,214,161,.16)', fill: true, borderWidth: 2 }
-    ]);
-  }
-
-  function calculate() {
-    const parameters = readParameters();
-    const { mean, deviation, normalCondition, lambda, expCondition } = parameters;
-
-    if (deviation <= 0 || lambda <= 0) {
-      $('#distError').text('انحراف معیار و نرخ خرابی باید بزرگ‌تر از صفر باشند.');
-      return;
-    }
-
-    $('#distError').text('');
-    const normalTail = 1 - normalCDF(normalCondition, mean, deviation);
-    const normalBeyond = 1 - normalCDF(normalCondition + 10, mean, deviation);
-    const data = {
-      lambda,
-      normalTail,
-      normalBeyond,
-      normalConditional: normalTail > 0 ? normalBeyond / normalTail : NaN,
-      less100: normalCDF(100, mean, deviation),
-      between: normalCDF(115, mean, deviation) - normalCDF(85, mean, deviation),
-      failFirstTwo: 1 - Math.exp(-2 * lambda),
-      expSurvival: Math.exp(-lambda * expCondition),
-      expConditional: Math.exp(-3 * lambda)
-    };
-
-    renderMetrics(data);
-    renderTable(data);
-    renderCharts(parameters, data);
-    $('#memorylessNote').text(`خاصیت بی‌حافظگی: احتمال کارکرد حداقل ۳ واحد دیگر پس از بقا تا زمان ${faNumber(expCondition)}، برابر ${percent(data.expConditional)} است؛ این مقدار با احتمال بقای ۳ واحد از ابتدای مشاهده برابر می‌ماند.`);
-  }
-
-  const parameters = ['mu', 'sigma', 'normalCondition', 'lambda', 'expCondition'];
-  parameters.forEach(name => {
-    const range = `#${name}Range`;
-    const manual = `#${name}Manual`;
-    const output = `#${name}Value`;
-
-    $(range).on('input', function () {
-      $(manual).val(this.value);
-      const suffix = name === 'lambda' ? '' : name === 'expCondition' ? ' واحد' : ' ms';
-      $(output).text(`${faNumber(this.value)}${suffix}`);
-      calculate();
-    });
-
-    $(manual).on('input change', function () {
-      const value = Number(this.value);
-      if (this.value === '' || !Number.isFinite(value)) return;
-      const min = Number($(range).attr('min'));
-      const max = Number($(range).attr('max'));
-      if (value < min || value > max) return;
-      $(range).val(value);
-      const suffix = name === 'lambda' ? '' : name === 'expCondition' ? ' واحد' : ' ms';
-      $(output).text(`${faNumber(value)}${suffix}`);
-      calculate();
-    });
-  });
-
-  $('.tab').on('click', function () {
-    const page = $(this).data('page');
-    $('.tab').removeClass('active');
-    $(this).addClass('active');
-    $('.tab-page').removeClass('active');
-    $(`#${page}`).addClass('active');
-    if (page === 'graphs') Object.values(charts).forEach(chart => chart.resize());
-  });
-
-  $('#distReset').on('click', function () {
-    const defaults = { mu: 100, sigma: 15, normalCondition: 120, lambda: 0.2, expCondition: 5 };
-    Object.entries(defaults).forEach(([name, value]) => {
-      $(`#${name}Range, #${name}Manual`).val(value);
-      const suffix = name === 'lambda' ? '' : name === 'expCondition' ? ' واحد' : ' ms';
-      $(`#${name}Value`).text(`${faNumber(value)}${suffix}`);
-    });
-    calculate();
-  });
-
-  calculate();
-});
-</script>
-</body>
+                <div class="tab-page active" id="graphs">
+                    <div class="chart-grid">
+                        <section class="card">
+                            <h2>نرمال | چگالی اصلی و ناحیه X بیشتر از c</h2>
+                            <div class="chart-wrap">
+                                <canvas class="point-chart" id="normalOriginal"></canvas>
+                            </div>
+                        </section>
+                        <section class="card">
+                            <h2>نرمال | چگالی شرطی X به شرط X بیشتر از c</h2>
+                            <div class="chart-wrap">
+                                <canvas class="point-chart" id="normalConditional"></canvas>
+                            </div>
+                        </section>
+                        <section class="card">
+                            <h2>نمایی | چگالی اصلی و ناحیه T بیشتر از t</h2>
+                            <div class="chart-wrap">
+                                <canvas class="point-chart" id="expOriginal"></canvas>
+                            </div>
+                        </section>
+                        <section class="card">
+                            <h2>نمایی | چگالی شرطی T به شرط T بیشتر از t</h2>
+                            <div class="chart-wrap">
+                                <canvas class="point-chart" id="expConditional"></canvas>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <script src="../jq.js"></script>
+        <script src="script.js"></script>
+    </body>
 </html>

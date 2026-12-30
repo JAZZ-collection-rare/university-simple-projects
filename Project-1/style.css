@@ -1,0 +1,336 @@
+:root {
+    color-scheme: dark;
+    --bg: #0d1422;
+    --panel: #151f30;
+    --panel-soft: #101a2a;
+    --line: #2a3850;
+    --text: #edf3ff;
+    --muted: #91a1ba;
+    --cyan: #58d5e7;
+    --blue: #7799ff;
+    --green: #55d6a1;
+    --orange: #ffb86b;
+    --red: #ff7888;
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Vazirmatn, sans-serif;
+    line-height: 1.45;
+}
+button, input {
+    font: inherit;
+}
+.app {
+    width: 100%;
+    height: 100dvh;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+}
+.header h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+}
+.header p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+.header-mark {
+    display: none;
+}
+.panel {
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 12px 15px;
+}
+.parameters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: center;
+}
+.parameters.five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.parameter {
+    min-width: 0;
+}
+.parameter label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #d8e2f2;
+}
+.parameter output {
+    color: var(--cyan);
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+    width: 100%;
+    height: 5px;
+    margin: 10px 0 3px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+}
+details.advanced {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    padding-top: 7px;
+    font-size: 11px;
+    color: var(--cyan);
+}
+details.advanced summary {
+    cursor: pointer;
+    width: fit-content;
+}
+.manual-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+}
+.manual-fields label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+}
+.manual-fields input {
+    width: 90px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--text);
+    background: var(--panel-soft);
+    direction: ltr;
+}
+.btn {
+    border: 1px solid var(--line);
+    background: #202d42;
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+.metric {
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-soft);
+}
+.metric-label {
+    color: var(--muted);
+    font-size: 10px;
+}
+.metric-value {
+    color: var(--cyan);
+    font-size: 18px;
+    font-weight: 800;
+    direction: ltr;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.metric-note {
+    color: #71839f;
+    font-size: 9px;
+    direction: ltr;
+    text-align: right;
+}
+.lower {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr);
+    gap: 10px;
+}
+.card {
+    min-width: 0;
+    min-height: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.card h2 {
+    margin: 0 0 7px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.chart-wrap {
+    height: calc(100% - 22px);
+    min-height: 0;
+    position: relative;
+}
+.tree {
+    height: calc(100% - 22px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-content: center;
+}
+.tree-item {
+    border: 1px solid var(--line);
+    background: var(--panel-soft);
+    border-radius: 9px;
+    padding: 9px;
+}
+.tree-item b {
+    display: block;
+    font-size: 11px;
+    color: var(--cyan);
+    margin-bottom: 5px;
+}
+.tree-item span {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+}
+.table-card {
+    display: flex;
+    flex-direction: column;
+}
+.table-wrap {
+    flex: 1;
+    min-height: 0;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    direction: rtl;
+    font-size: 10px;
+}
+th, td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    vertical-align: middle;
+}
+th {
+    color: var(--muted);
+    background: var(--panel-soft);
+    font-weight: 600;
+}
+td.formula, th.formula {
+    direction: ltr;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+}
+.tab {
+    padding: 7px 16px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+}
+.tab.active {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    font-weight: 700;
+}
+.tab-page {
+    display: none;
+    flex: 1;
+    min-height: 0;
+}
+.tab-page.active {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.chart-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.chart-grid .card {
+    display: flex;
+    flex-direction: column;
+}
+.chart-grid .chart-wrap {
+    flex: 1;
+    height: auto;
+}
+.note {
+    color: var(--muted);
+    font-size: 10px;
+}
+.error {
+    color: var(--red);
+    font-size: 10px;
+}
+@media (max-width: 900px) {
+    .app {
+        padding: 8px;
+        gap: 7px;
+    }
+    .header h1 {
+        font-size: 16px;
+    }
+    .parameters, .parameters.five {
+        gap: 8px;
+    }
+    .metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .metric-value {
+        font-size: 15px;
+    }
+    .lower {
+        grid-template-columns: minmax(210px, .8fr) minmax(0, 1.2fr);
+    }
+    .card {
+        padding: 7px;
+    }
+    th, td {
+        padding: 4px;
+    }
+}
