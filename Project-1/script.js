@@ -1,40 +1,47 @@
 const chartInstances = {};
-const percent = value => Number.isFinite(value) ? (value * 100).toFixed(2) + '٪' : 'تعریف‌نشده';
 const values = ['prior', 'sensitivity', 'falseAlarm'];
 
-function renderMetrics(data) {
-const metrics = [
-    ['احتمال خرابی اولیه', percent(data.fault), 'P(F)'],
-    ['احتمال سالم بودن', percent(data.healthy), 'P(¬F)'],
-    ['احتمال صدور هشدار', percent(data.alert), 'P(A)'],
-    ['احتمال عدم هشدار', percent(data.noAlert), 'P(¬A)'],
-    ['خرابی به شرط هشدار', percent(data.faultGivenAlert), 'P(F | A)'],
-    ['خرابی بدون هشدار', percent(data.faultGivenNoAlert), 'P(F | ¬A)']
-];
 
-$('#bayesMetrics').html(metrics.map(item => `
-    <article class="metric">
-    <div class="metric-label">${item[0]}</div>
-    <div class="metric-value">${item[1]}</div>
-    <div class="metric-note">${item[2]}</div>
-    </article>
-`).join(''));
+function percent(value) {
+    if (!Number.isFinite(value)) {
+        return 'تعریف‌نشده';
+    }
+
+    const result = value * 100;
+    return result.toFixed(2) + '%';
+}
+
+function renderMetrics(data) {
+    const metrics = [
+        ['احتمال خرابی اولیه', percent(data.fault), 'P(F)'],
+        ['احتمال سالم بودن', percent(data.healthy), 'P(¬F)'],
+        ['احتمال صدور هشدار', percent(data.alert), 'P(A)'],
+        ['احتمال عدم هشدار', percent(data.noAlert), 'P(¬A)'],
+        ['خرابی به شرط هشدار', percent(data.faultGivenAlert), 'P(F | A)'],
+        ['خرابی بدون هشدار', percent(data.faultGivenNoAlert), 'P(F | ¬A)']
+    ];
+
+    $('#bayesMetrics').html(metrics.map(item => `
+        <article class="metric">
+        <div class="metric-label">${item[0]}</div>
+        <div class="metric-value">${item[1]}</div>
+        <div class="metric-note">${item[2]}</div>
+        </article>
+    `).join(''));
 }
 
 function renderTable(data) {
-const rows = [
-    ['P(F)', 'احتمال اولیه معیوب بودن سرور', data.fault],
-    ['P(¬F)', 'احتمال سالم بودن سرور', data.healthy],
-    ['P(A)', 'احتمال کلی صدور هشدار', data.alert],
-    ['P(¬A)', 'احتمال کلی عدم صدور هشدار', data.noAlert],
-    ['P(F | A)', 'احتمال خرابی با دانستن اینکه هشدار صادر شده', data.faultGivenAlert],
-    ['P(¬F | A)', 'احتمال سلامت با دانستن اینکه هشدار صادر شده', data.healthyGivenAlert],
-    ['P(F | ¬A)', 'احتمال خرابی با دانستن اینکه هشدار صادر نشده', data.faultGivenNoAlert]
-];
+    const rows = [
+        ['P(F)', 'احتمال اولیه معیوب بودن سرور', data.fault],
+        ['P(¬F)', 'احتمال سالم بودن سرور', data.healthy],
+        ['P(A)', 'احتمال کلی صدور هشدار', data.alert],
+        ['P(¬A)', 'احتمال کلی عدم صدور هشدار', data.noAlert],
+        ['P(F | A)', 'احتمال خرابی با دانستن اینکه هشدار صادر شده', data.faultGivenAlert],
+        ['P(¬F | A)', 'احتمال سلامت با دانستن اینکه هشدار صادر شده', data.healthyGivenAlert],
+        ['P(F | ¬A)', 'احتمال خرابی با دانستن اینکه هشدار صادر نشده', data.faultGivenNoAlert]
+    ];
 
-$('#bayesTable').html(rows.map(row => `
-    <tr><td class="formula">${row[0]}</td><td>${row[1]}</td><td class="formula">${percent(row[2])}</td></tr>
-`).join(''));
+    $('#bayesTable').html(rows.map(row => `<tr><td class="formula">${row[0]}</td><td>${row[1]}</td><td class="formula">${percent(row[2])}</td></tr>`).join(''));
 }
 
 function renderTree(data) {
@@ -45,9 +52,7 @@ function renderTree(data) {
         ['سرور معیوب · همراه هشدار', data.faultAlert]
     ];
 
-    $('#probTree').html(branches.map(branch => `
-        <div class="tree-item"><b>${branch[0]}</b><span>احتمال مشترک: ${percent(branch[1])}</span></div>
-    `).join(''));
+    $('#probTree').html(branches.map(branch => `<div class="tree-item"><b>${branch[0]}</b><span>احتمال مشترک: ${percent(branch[1])}</span></div>`).join(''));
 }
 
 function renderChart(data) {
@@ -91,6 +96,7 @@ function calculate() {
     const fault = Number($('#priorRange').val()) / 100;
     const sensitivity = Number($('#sensitivityRange').val()) / 100;
     const falseAlarm = Number($('#falseAlarmRange').val()) / 100;
+    
     const healthy = 1 - fault;
     const faultAlert = fault * sensitivity;
     const faultNoAlert = fault * (1 - sensitivity);
@@ -125,34 +131,63 @@ function syncInputs(source, target) {
     calculate();
 }
 
-values.forEach(name => {
-    const range = `#${name}Range`;
-    const manual = `#${name}Manual`;
-    const output = `#${name}Value`;
+$('#priorRange').on('input', function () {
+    $('#priorManual').val(this.value);
+    $('#priorValue').text(`${this.value}%`);
+    calculate();
+});
 
-    $(range).on('input', function () {
-        $(manual).val(this.value);
-        $(output).text(`${Number(this.value).toLocaleString('fa-IR')}٪`);
-        calculate();
-    });
+$('#priorManual').on('input change', function () {
+    const value = Number(this.value);
 
-    $(manual).on('input change', function () {
-        const value = Number(this.value);
-        if (this.value === '' || !Number.isFinite(value) || value < 0 || value > 100) return;
-        $(range).val(value);
-        $(output).text(`${value.toLocaleString('fa-IR')}٪`);
-        calculate();
-    });
+    if (this.value === '' || value < 0 || value > 100) return;
+
+    $('#priorRange').val(value);
+    $('#priorValue').text(`${value}%`);
+    calculate();
+});
+
+$('#sensitivityRange').on('input', function () {
+    $('#sensitivityManual').val(this.value);
+    $('#sensitivityValue').text(`${this.value}%`);
+    calculate();
+});
+
+$('#sensitivityManual').on('input change', function () {
+    const value = Number(this.value);
+
+    if (this.value === '' || value < 0 || value > 100) return;
+
+    $('#sensitivityRange').val(value);
+    $('#sensitivityValue').text(`${value}%`);
+    calculate();
+});
+
+$('#falseAlarmRange').on('input', function () {
+    $('#falseAlarmManual').val(this.value);
+    $('#falseAlarmValue').text(`${this.value}%`);
+    calculate();
+});
+
+$('#falseAlarmManual').on('input change', function () {
+    const value = Number(this.value);
+
+    if (this.value === '' || value < 0 || value > 100) return;
+
+    $('#falseAlarmRange').val(value);
+    $('#falseAlarmValue').text(`${value}%`);
+    calculate();
 });
 
 $('#bayesReset').on('click', function () {
-    const defaults = { prior: 5, sensitivity: 90, falseAlarm: 10 };
+    $('#priorRange, #priorManual').val(5);
+    $('#sensitivityRange, #sensitivityManual').val(90);
+    $('#falseAlarmRange, #falseAlarmManual').val(10);
 
-    Object.entries(defaults).forEach(([name, value]) => {
-        $(`#${name}Range, #${name}Manual`).val(value);
-        $(`#${name}Value`).text(`${value.toLocaleString('fa-IR')}٪`);
-    });
-    
+    $('#priorValue').text('5%');
+    $('#sensitivityValue').text('90%');
+    $('#falseAlarmValue').text('10%');
+
     calculate();
 });
 

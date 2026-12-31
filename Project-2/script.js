@@ -8,13 +8,17 @@ const colors = {
     text: '#91a1ba'
 };
 
-const percent = value => Number.isFinite(value)
-    ? (value * 100).toFixed(2) + '٪'
-    : 'تعریف‌نشده';
+function percent(value) {
+    if (!Number.isFinite(value)) {
+        return 'تعریف‌نشده';
+    }
 
-const faNumber = value => Number(value).toLocaleString('fa-IR', {
-    maximumFractionDigits: 2
-});
+    return (value * 100).toFixed(2) + '٪';
+}
+
+function faNumber(value) {
+    return Number(value).toFixed(2);
+}
 
 function erf(value) {
     const sign = value < 0 ? -1 : 1;
@@ -279,27 +283,29 @@ $('.tab').on('click', function () {
 });
 
 $('#distReset').on('click', function () {
-    const defaults = {
-        mu: 100,
-        sigma: 15,
-        normalCondition: 120,
-        lambda: 0.2,
-        expCondition: 5,
-        pointCount: 400
-    };
 
-    Object.entries(defaults).forEach(([name, value]) => {
-        $(`#${name}Range, #${name}Manual`).val(value);
-        const suffix = name === 'lambda'
-            ? ''
-            : name === 'expCondition'
-                ? ' واحد'
-                : name === 'pointCount'
-                    ? ''
-                    : ' ms';
+    $('#muRange, #muManual').val(100);
+    $('#muValue').text('100 ms');
 
-        $(`#${name}Value`).text(`${faNumber(value)}${suffix}`);
-    });
+
+    $('#sigmaRange, #sigmaManual').val(15);
+    $('#sigmaValue').text('15 ms');
+
+
+    $('#normalConditionRange, #normalConditionManual').val(120);
+    $('#normalConditionValue').text('120 ms');
+
+
+    $('#lambdaRange, #lambdaManual').val(0.2);
+    $('#lambdaValue').text('0.2');
+
+
+    $('#expConditionRange, #expConditionManual').val(5);
+    $('#expConditionValue').text('5 واحد');
+
+
+    $('#pointCountRange, #pointCountManual').val(400);
+    $('#pointCountValue').text('400');
 
     calculate();
 });
